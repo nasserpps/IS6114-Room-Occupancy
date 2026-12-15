@@ -1,0 +1,6 @@
+Room Occupancy Estimation dataset
+A. Singh and S. Chaudhari, UCI Machine Learning Repository, DOI: 10.24432/C5P605
+https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation
+License: CC BY 4.0
+
+Occupancy Estimation.csv is an unmodified copy of the full dataset (10,129 rows x 19 columns).
