@@ -1,7 +1,7 @@
 # Smart Room Occupancy Prediction Using IoT Sensor Data
 
 IS6114 Data Analytics project, Academic Year 2026/2027, First Semester.
-Group members: Nasser Alqarni (446013017), Saad Alsaleh (447018565)  
+Group members: Nasser Alqarni and Saad Alsaleh.
 Repository: https://github.com/nasserpps/IS6114-Room-Occupancy
 
 ## Problem
@@ -31,7 +31,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt   # exact versions used (Python 3.13)
 jupyter notebook "IS6114 Room Occupancy Project.ipynb"   # then Run All
 ```
-All random processes use `random_state = 42`, so results are reproducible. Figures are written to `figures/`.
+Random processes use random_state = 42 by default, except for the seed-sensitivity analysis, which evaluates 10 different random seeds. Figures are written to figures/.
 
 ## Methods
 1. Data wrangling: quality checks, Date+Time to Datetime, feature engineering (averages, PIR sum, hour), filtering, subsetting, reshaping (melt), merging a daily summary table, standardization inside pipelines.
@@ -44,15 +44,15 @@ All random processes use `random_state = 42`, so results are reproducible. Figur
 |---|---|---|
 | Stratified random split (test set) | Random Forest | 0.981 |
 | Chronological (train Dec, test Jan) | Decision Tree | 0.527 |
-| Chronological, drift-robust features | Random Forest | 0.693 (95% CI 0.59 to 0.78) |
+| Chronological, drift-robust features | Logistic Regression | 0.742 |
 
 Empty vs occupied detection stays strong in the chronological test (F1 0.94 to 0.99); separating 2 from 3 occupants in a new period is the hard part.
 
 Notes on reading these numbers:
 - Random-split Random Forest: 95% bootstrap CI 0.970 to 0.990.
 - The Random Forest has two chronological scores with all 12 features: 0.436 (re-tuned with GridSearchCV + TimeSeriesSplit: 100 trees, `min_samples_leaf=5`) and 0.469 (fixed settings: 200 trees, `min_samples_leaf=1`). Only the hyperparameters differ; over 10 random seeds both range from about 0.43 to 0.49.
-- 0.693 is an indicative estimate: the January test covers about 18 hours with 294 occupied readings, has no one-person data, and no third untouched period was available to confirm the drift-robust feature set.
-- The target (0-3 people) is modelled as four unordered (nominal) classes.
+- The drift-robust Random Forest achieved a macro F1 of 0.693 (95% CI: 0.59 to 0.78). This is an indicative estimate: the January test covers about 18 hours with 294 occupied readings, has no one-person data, and no third untouched period was available for independent validation.
+- The target (0–3 people) is inherently ordered, but the classification models treat it as four nominal classes.
 - The drift-robust feature set follows a domain rule (keep change/activity features, drop absolute levels). It was checked with December (training) data only: with one occupied December day held out at a time, it has the higher mean macro F1 (0.58 vs 0.55). January was used only to evaluate it.
 - Regression odds ratios are also given with cluster-robust 95% CIs (1-hour clusters), because consecutive readings are not independent. Sound, CO2 slope and PIR stay significant; the CO2-level effects do not.
 
